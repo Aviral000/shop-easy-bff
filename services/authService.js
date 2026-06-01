@@ -69,7 +69,26 @@ async function login({ email, password }) {
   };
 }
 
+async function getLoggedInUser(userId) {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    const error = new Error("User not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return toPublicUser(user);
+}
+
+async function getAllUsers() {
+  const users = await User.find().sort({ createdAt: -1 });
+  return users.map(toPublicUser);
+}
+
 module.exports = {
   signup,
   login,
+  getLoggedInUser,
+  getAllUsers,
 };

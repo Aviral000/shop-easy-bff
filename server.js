@@ -22,6 +22,8 @@ app.get("/", (req, res) => {
     endpoints: {
       signup: "POST /api/signup",
       login: "POST /api/login",
+      me: "GET /api/me",
+      users: "GET /api/users",
     },
   });
 });

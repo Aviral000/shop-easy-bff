@@ -1,4 +1,9 @@
-const { signup, login } = require("../services/authService");
+const {
+  signup,
+  login,
+  getLoggedInUser,
+  getAllUsers,
+} = require("../services/authService");
 const {
   validateSignupBody,
   validateLoginBody,
@@ -57,7 +62,42 @@ async function loginController(req, res) {
   }
 }
 
+async function getLoggedInUserController(req, res) {
+  try {
+    const user = await getLoggedInUser(req.user.userId);
+
+    return res.status(200).json({
+      success: true,
+      user,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Something went wrong",
+    });
+  }
+}
+
+async function getAllUsersController(req, res) {
+  try {
+    const users = await getAllUsers();
+
+    return res.status(200).json({
+      success: true,
+      count: users.length,
+      users,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Something went wrong",
+    });
+  }
+}
+
 module.exports = {
   signupController,
   loginController,
+  getLoggedInUserController,
+  getAllUsersController,
 };
