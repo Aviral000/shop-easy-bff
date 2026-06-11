@@ -21,7 +21,10 @@ function toOrderHistoryItem(order) {
 }
 
 function calculateTotalAmount(products) {
-  return products.reduce((total, product) => total + product.price, 0);
+  return products.reduce(
+    (total, product) => total + product.price * product.quantity,
+    0
+  );
 }
 
 function normalizeProducts(products) {
@@ -29,6 +32,7 @@ function normalizeProducts(products) {
     id: product.id,
     title: product.title.trim(),
     price: product.price,
+    quantity: product.quantity,
     description: product.description || "",
     category: product.category || "",
     image: product.image || "",

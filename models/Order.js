@@ -29,6 +29,11 @@ const productSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    quantity: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
     description: {
       type: String,
       default: "",

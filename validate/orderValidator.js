@@ -21,6 +21,14 @@ function validateProduct(product, index) {
     return `${prefix}.price must be a non-negative number`;
   }
 
+  if (product.quantity === undefined || product.quantity === null) {
+    return `${prefix}.quantity is required`;
+  }
+
+  if (!Number.isInteger(product.quantity) || product.quantity < 1) {
+    return `${prefix}.quantity must be a positive integer`;
+  }
+
   if (!product.rating || typeof product.rating !== "object") {
     return `${prefix}.rating is required`;
   }
