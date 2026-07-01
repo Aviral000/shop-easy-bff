@@ -33,6 +33,9 @@ app.get("/", (req, res) => {
       addProductsBulk: "POST /api/products/bulk",
       getAllProducts: "GET /api/products",
       getProductById: "GET /api/products/:id",
+      updateProduct: "PUT /api/products/:id",
+      deleteProduct: "DELETE /api/products/:id",
+      deleteProductsBulk: "DELETE /api/products/bulk",
     },
   });
 });

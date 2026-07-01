@@ -12,6 +12,7 @@ function toProductResponse(product) {
     id: product.id,
     title: product.title,
     price: product.price,
+    quantity: product.quantity,
     description: product.description,
     category: product.category,
     image: product.image,
@@ -24,6 +25,7 @@ function normalizeProduct(product) {
     id: product.id,
     title: product.title.trim(),
     price: product.price,
+    quantity: product.quantity,
     description: product.description || "",
     category: product.category || "",
     image: product.image || "",
@@ -102,6 +104,52 @@ async function getProductById(productId) {
   return toProductResponse(product);
 }
 
+async function updateProduct(productId, productData) {
+  const existingProduct = await Product.findOne({ id: productId });
+
+  if (!existingProduct) {
+    throw createError("Product not found", 404);
+  }
+
+  const normalizedProduct = normalizeProduct({ ...productData, id: productId });
+  const updatedProduct = await Product.findOneAndUpdate(
+    { id: productId },
+    normalizedProduct,
+    { new: true, runValidators: true }
+  );
+
+  return toProductResponse(updatedProduct);
+}
+
+async function deleteProduct(productId) {
+  const deletedProduct = await Product.findOneAndDelete({ id: productId });
+
+  if (!deletedProduct) {
+    throw createError("Product not found", 404);
+  }
+
+  return toProductResponse(deletedProduct);
+}
+
+async function deleteProductsBulk({ ids }) {
+  const existingProducts = await Product.find({ id: { $in: ids } }).select("id");
+  const existingIds = existingProducts.map((product) => product.id);
+
+  if (existingIds.length === 0) {
+    throw createError("No products found for the given ids", 404);
+  }
+
+  await Product.deleteMany({ id: { $in: existingIds } });
+
+  const notFoundIds = ids.filter((id) => !existingIds.includes(id));
+
+  return {
+    deletedCount: existingIds.length,
+    deletedIds: existingIds.sort((a, b) => a - b),
+    notFoundIds: notFoundIds.sort((a, b) => a - b),
+  };
+}
+
 async function seedProductsIfEmpty() {
   const count = await Product.countDocuments();
 
@@ -119,5 +167,8 @@ module.exports = {
   addProductsBulk,
   getAllProducts,
   getProductById,
+  updateProduct,
+  deleteProduct,
+  deleteProductsBulk,
   seedProductsIfEmpty,
 };

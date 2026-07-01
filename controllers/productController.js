@@ -3,10 +3,15 @@ const {
   addProductsBulk,
   getAllProducts,
   getProductById,
+  updateProduct,
+  deleteProduct,
+  deleteProductsBulk,
 } = require("../services/productService");
 const {
   validateAddProductBody,
   validateAddProductsBulkBody,
+  validateUpdateProductBody,
+  validateBulkDeleteBody,
   validateProductIdParam,
 } = require("../validate/productValidator");
 
@@ -97,9 +102,88 @@ async function getProductByIdController(req, res) {
   }
 }
 
+async function updateProductController(req, res) {
+  try {
+    const validationError = validateProductIdParam(req.params.id);
+
+    if (validationError) {
+      return res.status(400).json({ success: false, message: validationError });
+    }
+
+    const bodyValidationError = validateUpdateProductBody(req.body);
+
+    if (bodyValidationError) {
+      return res.status(400).json({ success: false, message: bodyValidationError });
+    }
+
+    const product = await updateProduct(Number(req.params.id), req.body);
+
+    return res.status(200).json({
+      success: true,
+      message: "Product updated successfully",
+      product,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Something went wrong",
+    });
+  }
+}
+
+async function deleteProductController(req, res) {
+  try {
+    const validationError = validateProductIdParam(req.params.id);
+
+    if (validationError) {
+      return res.status(400).json({ success: false, message: validationError });
+    }
+
+    const product = await deleteProduct(Number(req.params.id));
+
+    return res.status(200).json({
+      success: true,
+      message: "Product deleted successfully",
+      product,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Something went wrong",
+    });
+  }
+}
+
+async function deleteProductsBulkController(req, res) {
+  try {
+    const { ids } = req.body;
+    const validationError = validateBulkDeleteBody({ ids });
+
+    if (validationError) {
+      return res.status(400).json({ success: false, message: validationError });
+    }
+
+    const result = await deleteProductsBulk({ ids });
+
+    return res.status(200).json({
+      success: true,
+      message: "Products deleted successfully",
+      ...result,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Something went wrong",
+    });
+  }
+}
+
 module.exports = {
   addProductController,
   addProductsBulkController,
   getAllProductsController,
   getProductByIdController,
+  updateProductController,
+  deleteProductController,
+  deleteProductsBulkController,
 };
