@@ -5,6 +5,8 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/auth");
 const orderRoutes = require("./routes/order");
+const productRoutes = require("./routes/product");
+const { seedProductsIfEmpty } = require("./services/productService");
 
 const app = express();
 const PORT = process.env.PORT;
@@ -27,12 +29,15 @@ app.get("/", (req, res) => {
       users: "GET /api/users",
       placeOrder: "POST /api/orders",
       orderHistory: "GET /api/orders",
+      addProduct: "POST /api/products",
+      addProductsBulk: "POST /api/products/bulk",
     },
   });
 });
 
 app.use("/api", authRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/products", productRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ success: false, message: "Route not found" });
@@ -41,6 +46,7 @@ app.use((req, res) => {
 async function startServer() {
   try {
     await connectDB();
+    await seedProductsIfEmpty();
 
     app.listen(PORT, () => {
       console.log(`Shop Easy BFF API running at http://localhost:${PORT}`);
