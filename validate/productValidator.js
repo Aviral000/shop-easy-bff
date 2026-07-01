@@ -59,7 +59,18 @@ function validateAddProductsBulkBody({ products }) {
   return null;
 }
 
+function validateProductIdParam(id) {
+  const productId = Number(id);
+
+  if (!Number.isInteger(productId) || productId < 1) {
+    return "Product id must be a positive integer";
+  }
+
+  return null;
+}
+
 module.exports = {
   validateAddProductBody,
   validateAddProductsBulkBody,
+  validateProductIdParam,
 };

@@ -87,6 +87,21 @@ async function addProductsBulk({ products }) {
   return createdProducts.map(toProductResponse);
 }
 
+async function getAllProducts() {
+  const products = await Product.find().sort({ id: 1 });
+  return products.map(toProductResponse);
+}
+
+async function getProductById(productId) {
+  const product = await Product.findOne({ id: productId });
+
+  if (!product) {
+    throw createError("Product not found", 404);
+  }
+
+  return toProductResponse(product);
+}
+
 async function seedProductsIfEmpty() {
   const count = await Product.countDocuments();
 
@@ -102,5 +117,7 @@ async function seedProductsIfEmpty() {
 module.exports = {
   addProduct,
   addProductsBulk,
+  getAllProducts,
+  getProductById,
   seedProductsIfEmpty,
 };

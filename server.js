@@ -31,6 +31,8 @@ app.get("/", (req, res) => {
       orderHistory: "GET /api/orders",
       addProduct: "POST /api/products",
       addProductsBulk: "POST /api/products/bulk",
+      getAllProducts: "GET /api/products",
+      getProductById: "GET /api/products/:id",
     },
   });
 });

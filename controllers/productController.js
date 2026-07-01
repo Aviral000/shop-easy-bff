@@ -1,10 +1,13 @@
 const {
   addProduct,
   addProductsBulk,
+  getAllProducts,
+  getProductById,
 } = require("../services/productService");
 const {
   validateAddProductBody,
   validateAddProductsBulkBody,
+  validateProductIdParam,
 } = require("../validate/productValidator");
 
 async function addProductController(req, res) {
@@ -55,7 +58,48 @@ async function addProductsBulkController(req, res) {
   }
 }
 
+async function getAllProductsController(req, res) {
+  try {
+    const products = await getAllProducts();
+
+    return res.status(200).json({
+      success: true,
+      count: products.length,
+      products,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Something went wrong",
+    });
+  }
+}
+
+async function getProductByIdController(req, res) {
+  try {
+    const validationError = validateProductIdParam(req.params.id);
+
+    if (validationError) {
+      return res.status(400).json({ success: false, message: validationError });
+    }
+
+    const product = await getProductById(Number(req.params.id));
+
+    return res.status(200).json({
+      success: true,
+      product,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Something went wrong",
+    });
+  }
+}
+
 module.exports = {
   addProductController,
   addProductsBulkController,
+  getAllProductsController,
+  getProductByIdController,
 };
